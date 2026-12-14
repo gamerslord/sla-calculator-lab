@@ -21,6 +21,16 @@
       <p><strong>Thời gian phản hồi (Response):</strong> 15 phút</p>
       <p class="mt-1"><strong>Thời gian khắc phục (Resolution):</strong> 2 giờ</p>
     </div>
+
+    <button
+      id="copyNotification"
+      type="button"
+      onclick="copyIncidentTemplate()"
+      class="mt-3 w-full rounded-lg bg-slate-800 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700"
+    >
+      Copy mẫu tin nhắn thông báo sự cố
+    </button>
+    <p id="copyStatus" class="mt-2 min-h-5 text-center text-sm text-green-700" aria-live="polite"></p>
   </div>
 
   <script>
@@ -30,6 +40,12 @@
       P3: { response: "4 giờ", resolution: "24 giờ" }
     };
 
+    const incidentTemplates = {
+      P1: "THÔNG BÁO SỰ CỐ P1 - CRITICAL\nHệ thống đang ngừng hoạt động. Đội ngũ kỹ thuật đã ghi nhận và đang ưu tiên xử lý.\nThời gian phản hồi: 15 phút\nThời gian khắc phục dự kiến: 2 giờ",
+      P2: "THÔNG BÁO SỰ CỐ P2 - HIGH\nSự cố đang ảnh hưởng đến chức năng chính. Đội ngũ kỹ thuật đang xử lý.\nThời gian phản hồi: 1 giờ\nThời gian khắc phục dự kiến: 8 giờ",
+      P3: "THÔNG BÁO SỰ CỐ P3 - MEDIUM\nSự cố nhỏ đã được ghi nhận và có thể đang có cách xử lý tạm thời.\nThời gian phản hồi: 4 giờ\nThời gian khắc phục dự kiến: 24 giờ"
+    };
+
     function calculateSLA() {
       const level = document.getElementById("severity").value;
       const data = slaData[level];
@@ -37,6 +53,33 @@
         <p><strong>Thời gian phản hồi (Response):</strong> ${data.response}</p>
         <p class="mt-1"><strong>Thời gian khắc phục (Resolution):</strong> ${data.resolution}</p>
       `;
+    }
+
+    async function copyIncidentTemplate() {
+      const level = document.getElementById("severity").value;
+      const text = incidentTemplates[level];
+      const status = document.getElementById("copyStatus");
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          textarea.remove();
+        }
+
+        status.className = "mt-2 min-h-5 text-center text-sm text-green-700";
+        status.textContent = `Đã copy mẫu tin nhắn ${level}`;
+      } catch (error) {
+        status.textContent = "Không thể copy mẫu tin nhắn";
+        status.className = "mt-2 min-h-5 text-center text-sm text-red-700";
+      }
     }
   </script>
 </body>
